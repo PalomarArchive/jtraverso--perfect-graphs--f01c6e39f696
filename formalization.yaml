@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Lovász's perfect graph theorems"
+  description: >-
+    A Lean 4 / Mathlib formalization of Lovász's 1972 theorems on perfect graphs: a finite simple
+    graph is perfect (every induced subgraph has chromatic number equal to its clique number) if
+    and only if |S| ≤ α(G[S]) · ω(G[S]) for every vertex set S; and the perfect graph theorem
+    conjectured by Berge, that a finite graph is perfect if and only if its complement is perfect.
+    The proof follows Gasparian's linear-algebra argument. Mathlib has chromatic, clique and
+    independence numbers but no perfect graphs.
+  authors:
+    - "Juan Pablo Traverso Gianini"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Juan Pablo Traverso Gianini"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C17", "05C15", "05C69"]
+
+sources:
+  - title: "Normal hypergraphs and the perfect graph conjecture"
+    authors:
+      - "L. Lovász"
+    id: "doi:10.1016/0012-365X(72)90006-4"
+    type: "paper"
+    location: "Discrete Mathematics 2 (1972), 253–267"
+    relationship: "formalizes"
+    note: "The perfect graph theorem (complements of perfect graphs are perfect)."
+    license: "all rights reserved"
+    author_endorsement: "n/a"
+  - title: "A characterization of perfect graphs"
+    authors:
+      - "L. Lovász"
+    id: "doi:10.1016/0095-8956(72)90045-7"
+    type: "paper"
+    location: "Journal of Combinatorial Theory, Series B 13 (1972), 95–98"
+    relationship: "formalizes"
+    note: "The α·ω characterization."
+    license: "all rights reserved"
+    author_endorsement: "n/a"
+  - title: "Minimal imperfect graphs: a simple approach"
+    authors:
+      - "G. S. Gasparian"
+    id: "doi:10.1007/BF01844846"
+    type: "paper"
+    location: "Combinatorica 16 (1996), 209–212"
+    relationship: "background"
+    note: "The linear-algebra proof followed here."
+    license: "all rights reserved"
+    author_endorsement: "n/a"
+
+status:
+  scope: >-
+    Both theorems are proved for every finite simple graph. The strong perfect graph theorem
+    (Chudnovsky–Robertson–Seymour–Thomas) and the replication lemma are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "autonomous"
+      models: ["Aristotle (Harmonic)"]
+      framework: "Aristotle CLI"
+      tool_setup: >-
+        Produced all proofs in one run from the formal statements and a proof plan (Gasparian's
+        incidence-matrix argument for minimally imperfect graphs, strong induction, symmetry under
+        complementation); it inverted J − I explicitly instead of using determinants. The return
+        was audited (statements, definition and headers unchanged, no added axioms) and rebuilt
+        locally.
+      cost:
+        wall_time: "under one hour"
+        spend_usd: "not tracked"
+        hardware: "API-only"
+      prompting_notes: "Formal statements and proof plan supplied."
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code (Anthropic)"
+      tool_setup: >-
+        Statement design (both equivalences checked by brute force on all graphs with at most seven
+        vertices), proof plan, integration and review of the Aristotle return, and the Palomar
+        packaging, checked with `lake build`, `#print axioms` and a comparison of the elaborated
+        Challenge and Solution declarations (Lean v4.35.0-rc3, Mathlib
+        c55e6e786f49471c72fbddbec5415808896aec1e).
+      cost:
+        wall_time: "about one hour"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "Natural-language instructions in Spanish, directed by the author."
+  spend_usd: "subscription-based"
+  notes: >-
+    The results were chosen by the human author; the Lean proofs are AI-generated and
+    mechanically verified (no `sorry`, axioms limited to propext, Classical.choice and Quot.sound,
+    identical elaborated types and definitions for the Challenge/Solution pair).
+
+fidelity:
+  divergences: >-
+    Perfection is stated with Mathlib's `chromaticNumber` (in ℕ∞) and `cliqueNum` of every induced
+    subgraph `G.induce S` over all vertex sets S (including the empty set); the characterization
+    quantifies over finsets S with `indepNum` and `cliqueNum` of `G.induce S`; finiteness is
+    `Finite V`.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (AI agent in Claude Code, acting for the author)"
+  notes: >-
+    Agent review by Claude Opus 5.5, distinct from the mechanical verification: the agent compared
+    the statements with Lovász's theorems, checked both equivalences by brute force on all graphs
+    with at most seven vertices, checked that the Aristotle return left every statement,
+    definition and header unchanged, and confirmed by `lake build`, `#print axioms` and a
+    comparison of the fully elaborated Challenge and Solution declarations that the proofs use no
+    `sorry` and only propext, Classical.choice and Quot.sound. The author directed the work and
+    approved the statements. No independent human mathematical review has been performed. The
+    results are classical; no mathematical novelty is claimed.
+
+alignment:
+  namespace: "PerfectGraphTheorem"
+  statements:
+    - source: "Lovász (1972): G is perfect iff |S| ≤ α(G[S]) ω(G[S]) for every S"
+      lean: "PerfectGraphTheorem.isPerfect_iff_card_le"
+      module: "Challenge"
+      status: "proved"
+    - source: "Lovász (1972): the perfect graph theorem"
+      lean: "PerfectGraphTheorem.isPerfect_compl_iff"
+      module: "Challenge"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib and the Lean community; Harmonic's Aristotle.
